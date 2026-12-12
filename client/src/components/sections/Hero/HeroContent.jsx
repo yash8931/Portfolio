@@ -38,10 +38,6 @@ function HeroContent() {
             1.5+ Years Experience
           </div>
 
-          <div className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-medium text-slate-700 shadow-sm sm:px-3.5 sm:text-xs">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-            Available for new opportunities
-          </div>
 
           <div className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-medium text-slate-700 shadow-sm sm:px-3.5 sm:text-xs">
             <span className="h-2 w-2 shrink-0 rounded-full bg-red-400" />
