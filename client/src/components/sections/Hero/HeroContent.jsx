@@ -35,7 +35,7 @@ function HeroContent() {
         <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
           <div className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-medium text-slate-700 shadow-sm sm:px-3.5 sm:text-xs">
             <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
-            1.5+ Years Experience
+            Nearly 2 Years Experience
           </div>
 
 
