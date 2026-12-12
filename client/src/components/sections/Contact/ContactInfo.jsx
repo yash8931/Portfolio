@@ -4,7 +4,7 @@ const contactItems = [
   {
     icon: FaEnvelope,
     label: "Email",
-    value: "singyashendra321@gmail.com",
+    value: "singhyashendra321@gmail.com",
     href: "mailto:singhyashendra321@gmail.com",
   },
   {
