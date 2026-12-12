@@ -123,7 +123,7 @@ function JourneyCard({ data }) {
             <div className="space-y-7">
               {/* Experience */}
               <div>
-                <p className="text-3xl font-bold tracking-tight text-indigo-600">
+                <p className="text-2xl font-bold tracking-tight whitespace-nowrap text-indigo-600">
                   {data.stats.experience}
                 </p>
 
@@ -134,7 +134,7 @@ function JourneyCard({ data }) {
 
               {/* Projects */}
               <div>
-                <p className="text-3xl font-bold tracking-tight text-fuchsia-500">
+                <p className="text-2xl font-bold tracking-tight text-fuchsia-500">
                   {data.stats.projects}
                 </p>
 
