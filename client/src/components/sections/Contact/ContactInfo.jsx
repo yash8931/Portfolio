@@ -68,16 +68,6 @@ function ContactInfo() {
           );
         })}
       </div>
-
-      <div className="mt-8 border-t border-white/10 pt-6">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-
-          <span className="text-[10px] font-semibold text-slate-400">
-            Open to opportunities
-          </span>
-        </div>
-      </div>
     </div>
   );
 }
