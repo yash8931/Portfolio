@@ -8,12 +8,36 @@ const initialForm = {
   message: "",
 };
 
+// Upper limits keep a single request from carrying an oversized payload.
+const LIMITS = {
+  name: 80,
+  email: 254,
+  subject: 120,
+  message: 2000,
+};
+
+const COOLDOWN_MS = 60 * 1000;
+
+const ERROR_MESSAGES = {
+  error: "Something went wrong. Please try again.",
+  invalid: "Please fill in every field before sending.",
+  limited: "Please wait a minute before sending another message.",
+};
+
+// Single-line fields must not contain line breaks or control characters.
+const cleanLine = (value, limit) =>
+  value
+    .replace(/\p{Cc}+/gu, " ")
+    .trim()
+    .slice(0, limit);
+
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
 function ContactForm() {
   const [form, setForm] = useState(initialForm);
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState("idle");
 
   const handleChange = (event) => {
@@ -28,6 +52,25 @@ function ContactForm() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (status === "loading") return;
+
+    // Hidden field: people never see it, so only bots fill it in.
+    if (website) {
+      setStatus("success");
+      setForm(initialForm);
+      return;
+    }
+
+    const name = cleanLine(form.name, LIMITS.name);
+    const email = cleanLine(form.email, LIMITS.email);
+    const subject = cleanLine(form.subject, LIMITS.subject);
+    const message = form.message.trim().slice(0, LIMITS.message);
+
+    if (!name || !email || !subject || !message) {
+      setStatus("invalid");
+      return;
+    }
+
     setStatus("loading");
 
     try {
@@ -36,24 +79,26 @@ function ContactForm() {
         EMAILJS_TEMPLATE_ID,
         {
           to_name: "Yashendra",
-          from_name: form.name,
-          from_email: form.email,
-          subject: form.subject,
-          message: form.message,
-          reply_to: form.email,
+          from_name: name,
+          from_email: email,
+          subject,
+          message,
+          reply_to: email,
         },
         {
           publicKey: EMAILJS_PUBLIC_KEY,
+          blockHeadless: true,
+          limitRate: {
+            id: "contact-form",
+            throttle: COOLDOWN_MS,
+          },
         },
       );
 
       setStatus("success");
       setForm(initialForm);
     } catch (error) {
-      console.error("EmailJS Error:", error);
-      console.error("Status:", error?.status);
-      console.error("Text:", error?.text);
-      setStatus("error");
+      setStatus(error?.status === 429 ? "limited" : "error");
     }
   };
 
@@ -73,6 +118,20 @@ function ContactForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Spam trap, hidden from people and screen readers */}
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            name="website"
+            type="text"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
+
         {/* Name + Email */}
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
@@ -88,6 +147,8 @@ function ContactForm() {
               name="name"
               type="text"
               value={form.name}
+              maxLength={LIMITS.name}
+              autoComplete="name"
               onChange={handleChange}
               placeholder="John Doe"
               required
@@ -108,6 +169,8 @@ function ContactForm() {
               name="email"
               type="email"
               value={form.email}
+              maxLength={LIMITS.email}
+              autoComplete="email"
               onChange={handleChange}
               placeholder="john@example.com"
               required
@@ -130,6 +193,8 @@ function ContactForm() {
             name="subject"
             type="text"
             value={form.subject}
+            maxLength={LIMITS.subject}
+            autoComplete="off"
             onChange={handleChange}
             placeholder="Let's work together"
             required
@@ -150,6 +215,7 @@ function ContactForm() {
             id="message"
             name="message"
             value={form.message}
+            maxLength={LIMITS.message}
             onChange={handleChange}
             placeholder="Tell me a little about your project..."
             rows={6}
@@ -166,9 +232,12 @@ function ContactForm() {
         )}
 
         {/* Error */}
-        {status === "error" && (
-          <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
-            ✕ Something went wrong. Please try again.
+        {ERROR_MESSAGES[status] && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-medium text-red-600"
+          >
+            ✕ {ERROR_MESSAGES[status]}
           </div>
         )}
 
