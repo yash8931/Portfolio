@@ -80,7 +80,7 @@ export const profileData = {
   ],
 
   stats: {
-    experience: "1.5+",
+    experience: "Nearly 2",
     experienceLabel: "Years of Experience",
 
     projects: "10+",
